@@ -1,0 +1,40 @@
+# .NET / WPF / IDE build artifacts
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+# Local binaries & toolchains
+crdl.exe
+.toolchain/
+
+# Widevine devices, credentials & runtime state
+*.wvd
+client_id.bin
+private_key.pem
+cookie.bin
+settings.json
+crash.log
+
+# Downloaded media & subtitle files
+*.mkv
+*.mp4
+*.m4a
+*.ass
+*.srt
+*.vtt
+
+# Temporary, log & scratch render outputs (docs/*.png remain tracked)
+_render/*.png
+*.tmp
+*.log
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

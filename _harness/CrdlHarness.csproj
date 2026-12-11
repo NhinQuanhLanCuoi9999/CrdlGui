@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CrdlGuiHarness</RootNamespace>
+    <AssemblyName>CrdlHarness</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reuse the GUI's service layer instead of duplicating it. -->
+    <Compile Include="Program.cs"/>
+    <Compile Include="..\Services\CrdlLocator.cs" Link="Services\CrdlLocator.cs"/>
+    <Compile Include="..\Services\CrdlRunner.cs" Link="Services\CrdlRunner.cs"/>
+    <Compile Include="..\Services\CrdlCommands.cs" Link="Services\CrdlCommands.cs"/>
+    <Compile Include="..\Services\TempCleaner.cs" Link="Services\TempCleaner.cs"/>
+    <Compile Include="..\Models\CrdlModels.cs" Link="Models\CrdlModels.cs"/>
+  </ItemGroup>
+
+</Project>

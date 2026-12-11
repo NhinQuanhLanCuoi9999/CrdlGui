@@ -1,0 +1,643 @@
+<Window x:Class="CrdlGui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:CrdlGui.Converters"
+        Title="Crunchyroll Downloader"
+        Width="1060" Height="800"
+        MinWidth="900" MinHeight="620"
+        Background="{StaticResource Bg}"
+        Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource UiFont}" FontSize="11.5"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <conv:OkFailBrushConverter x:Key="OkFailBrush"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="2"/>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="24"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================ TOP ACCENT HAIRLINE -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="90"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.Column="0" Fill="{StaticResource Accent}"/>
+            <Rectangle Grid.Column="1" Fill="{StaticResource Steel}"/>
+            <Rectangle Grid.Column="2" Fill="{StaticResource Border}"/>
+        </Grid>
+
+        <!-- ========================================================= HEADER BAR -->
+        <Border Grid.Row="1" Background="#1F1F23"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1"
+                Padding="10,0">
+            <DockPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="4" Height="16" Background="{StaticResource Accent}" Margin="0,0,9,0"/>
+                    <TextBlock Text="CRUNCHYROLL" FontWeight="Bold" FontSize="13"
+                               Foreground="{StaticResource TextStrong}" VerticalAlignment="Center"/>
+                    <TextBlock Text=" DOWNLOADER" FontWeight="Normal" FontSize="13"
+                               Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Border Background="{StaticResource Panel}"
+                            BorderBrush="{StaticResource Border}"
+                            BorderThickness="1"
+                            Height="22"
+                            Margin="0,0,8,0"
+                            SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="EN"
+                                         GroupName="UiLanguage"
+                                         Style="{StaticResource LangSegmentButton}"
+                                         IsChecked="{Binding IsEnglish, Mode=TwoWay}"
+                                         ToolTip="{Binding Loc[Lang.EnTooltip]}"/>
+                            <Rectangle Width="1" Fill="{StaticResource Border}"/>
+                            <RadioButton Content="VI"
+                                         GroupName="UiLanguage"
+                                         Style="{StaticResource LangSegmentButton}"
+                                         IsChecked="{Binding IsVietnamese, Mode=TwoWay}"
+                                         ToolTip="{Binding Loc[Lang.ViTooltip]}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatusChip}" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Rectangle Width="6" Height="6" Margin="0,0,6,0"
+                                       Fill="{Binding HasCrdl, Converter={StaticResource OkFailBrush}}"/>
+                            <TextBlock Text="crdl.exe" Style="{StaticResource MonoText}"
+                                       Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatusChip}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Rectangle Width="6" Height="6" Margin="0,0,6,0"
+                                       Fill="{Binding HasFfmpeg, Converter={StaticResource OkFailBrush}}"/>
+                            <TextBlock Text="ffmpeg 9.x" Style="{StaticResource MonoText}"
+                                       Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ======================================================= MAIN CONTENT -->
+        <Grid x:Name="MainLayoutGrid" Grid.Row="2" Margin="8,8,8,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="1.7*" MinHeight="130"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="1*" MinHeight="92"/>
+            </Grid.RowDefinitions>
+
+            <!-- ========================================================== SETUP -->
+            <Expander Grid.Row="0" Style="{StaticResource StudioExpander}"
+                      IsExpanded="{Binding IsSetupExpanded}" Margin="0,0,0,8">
+                <Expander.Header>
+                    <DockPanel LastChildFill="True">
+                        <TextBlock Text="{Binding Loc[Setup.Header]}"
+                                   FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextStrong}"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CookieStatus}"
+                                       FontSize="11" Margin="0,0,12,0"
+                                       Foreground="{Binding CookieStatusBrush}"/>
+                            <TextBlock Text="{Binding SetupSummary}"
+                                       Style="{StaticResource MonoText}"
+                                       Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Expander.Header>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- cookie -->
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="{Binding Loc[Setup.CookieLabel]}" Style="{StaticResource FieldLabel}" Margin="0"/>
+                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                       Text="{Binding CookieLengthHint}"
+                                       Style="{StaticResource MonoText}" FontSize="10.5"
+                                       Foreground="{StaticResource Muted}"/>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <PasswordBox x:Name="CookieBox"
+                                         IsEnabled="{Binding IsIdle}"
+                                         PasswordChanged="OnCookieChanged"/>
+                            <Button Grid.Column="1" Content="{Binding Loc[Setup.Verify]}" Margin="6,0,0,0" Width="76"
+                                    Command="{Binding TestCookieCommand}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding CookieStatus}" Margin="0,4,0,0"
+                                   FontWeight="SemiBold" FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Foreground="{Binding CookieStatusBrush}"/>
+                        <TextBlock Text="{Binding CookieHint}" Style="{StaticResource Caption}"/>
+                        <Border Style="{StaticResource WarnBanner}" Margin="0,5,0,0"
+                                Visibility="{Binding PremiumWarningVisible}">
+                            <TextBlock Text="{Binding PremiumWarning}" Foreground="{StaticResource Warn}"
+                                       FontSize="11" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- wvd -->
+                    <StackPanel Grid.Row="0" Grid.Column="2">
+                        <TextBlock Text="{Binding Loc[Setup.WvdLabel]}" Style="{StaticResource FieldLabel}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding WvdPath, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsIdle}"
+                                     FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                            <Button Grid.Column="1" Content="…" Width="28" Padding="0" Margin="6,0,0,0"
+                                    IsEnabled="{Binding IsIdle}"
+                                    Click="OnBrowseWvd" ToolTip="{Binding Loc[Setup.BrowseWvdTooltip]}"/>
+                            <Button Grid.Column="2" Content="{Binding Loc[Setup.Verify]}" Width="76" Margin="6,0,0,0"
+                                    Command="{Binding TestDeviceCommand}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding DeviceStatus}" Margin="0,4,0,0"
+                                   FontWeight="SemiBold" FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Foreground="{Binding DeviceStatusBrush}"/>
+                        <TextBlock Text="{Binding DeviceDetail}" Style="{StaticResource Caption}"
+                                   FontFamily="{StaticResource MonoFont}" FontSize="10.5"/>
+                        <Button Content="{Binding Loc[Setup.TestLicenseBtn]}"
+                                Style="{StaticResource SubtleButton}"
+                                HorizontalAlignment="Left" Margin="0,5,0,0"
+                                Command="{Binding TestDeviceLicenseCommand}"
+                                ToolTip="{Binding Loc[Setup.TestLicenseTooltip]}"/>
+                    </StackPanel>
+
+                    <!-- separator + output + quality + delay -->
+                    <Border Grid.Row="1" Grid.ColumnSpan="3"
+                            BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0"
+                            Margin="0,8,0,0" Padding="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="144"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding Loc[Setup.OutputDirLabel]}" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsIdle}"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                                    <Button Grid.Column="1" Content="…" Width="28" Padding="0" Margin="6,0,0,0"
+                                            IsEnabled="{Binding IsIdle}"
+                                            Click="OnBrowseOutput" ToolTip="{Binding Loc[Setup.BrowseOutputTooltip]}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding Loc[Setup.VideoLabel]}" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox ItemsSource="{Binding VideoQualities}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          SelectedItem="{Binding SelectedVideoQuality}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding Loc[Setup.AudioLabel]}" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox ItemsSource="{Binding AudioQualities}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          SelectedItem="{Binding SelectedAudioQuality}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="6">
+                                <TextBlock Text="{Binding Loc[Setup.DelayLabel]}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding DelayMinutes, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsIdle}"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.ColumnSpan="3" Margin="0,6,0,0"
+                            Style="{StaticResource WarnBanner}"
+                            Visibility="{Binding DelayWarningVisible}">
+                        <TextBlock Text="{Binding DelayWarning}" Foreground="{StaticResource Warn}"
+                                   FontSize="11" TextWrapping="Wrap"/>
+                    </Border>
+                </Grid>
+            </Expander>
+
+            <!-- ================================================ WORKSPACE ROW -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="272"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- left: search & URL navigator -->
+                <HeaderedContentControl Grid.Column="0" Header="{Binding Loc[Search.PanelHeader]}"
+                                        BorderBrush="{StaticResource Steel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="SearchBox"
+                                     IsEnabled="{Binding IsIdle}"
+                                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyDown="OnSearchKeyDown"/>
+                            <Button Grid.Column="1" Content="{Binding Loc[Search.Button]}" Width="66" Margin="6,0,0,0"
+                                    Style="{StaticResource SteelButton}"
+                                    Command="{Binding SearchCommand}"/>
+                        </Grid>
+
+                        <ListBox Grid.Row="1" Margin="0,7,0,0"
+                                 IsEnabled="{Binding IsIdle}"
+                                 ItemsSource="{Binding SearchResults}"
+                                 SelectedItem="{Binding SelectedSearchHit}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border Grid.Row="2" Margin="0,8,0,0" Padding="0,7,0,0"
+                                BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[Search.UrlLabel]}" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding ManualUrl, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsIdle}"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                                    <Button Grid.Column="1" Content="{Binding Loc[Search.UseUrlButton]}" Width="66" Margin="6,0,0,0"
+                                            Command="{Binding UseUrlCommand}"/>
+                                </Grid>
+                                <Button Content="{Binding Loc[Search.LoadSeasonsButton]}" Margin="0,6,0,0"
+                                        Command="{Binding LoadSeriesCommand}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </HeaderedContentControl>
+
+                <!-- right: season, episodes table & track inspector -->
+                <HeaderedContentControl Grid.Column="2" Header="{Binding Loc[Episodes.PanelHeader]}"
+                                        BorderBrush="{StaticResource Accent}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Series + season selector bar -->
+                        <DockPanel Grid.Row="0" Margin="0,0,0,7">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Loc[Episodes.SeasonLabel]}" Foreground="{StaticResource Muted}"
+                                           FontSize="11" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                                <ComboBox Width="154" ItemsSource="{Binding Seasons}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          SelectedItem="{Binding SelectedSeason}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ComboDisplay}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding SeriesTitle}"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextStrong}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="  ·  " Foreground="{StaticResource Disabled}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding SeasonSummary}"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource Muted}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </DockPanel>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="244"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Episodes table -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Quick selection toolbar -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{Binding Loc[Episodes.BtnAll]}" Style="{StaticResource MiniButton}"
+                                                Command="{Binding SelectAllSeasonCommand}"
+                                                ToolTip="{Binding Loc[Episodes.BtnAllTip]}"/>
+                                        <Button Content="{Binding Loc[Episodes.BtnMissing]}" Style="{StaticResource MiniButton}"
+                                                Margin="4,0,0,0"
+                                                Command="{Binding SelectMissingSeasonCommand}"
+                                                ToolTip="{Binding Loc[Episodes.BtnMissingTip]}"/>
+                                        <Button Content="{Binding Loc[Episodes.BtnNone]}" Style="{StaticResource MiniButton}"
+                                                Margin="4,0,0,0"
+                                                Command="{Binding ClearSeasonSelectionCommand}"
+                                                ToolTip="{Binding Loc[Episodes.BtnNoneTip]}"/>
+                                        <Button Content="{Binding Loc[Episodes.BtnRefresh]}" Style="{StaticResource MiniButton}"
+                                                Margin="4,0,0,0"
+                                                Command="{Binding RefreshSeasonCommand}"
+                                                ToolTip="{Binding Loc[Episodes.BtnRefreshTip]}"/>
+                                    </StackPanel>
+                                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                            Content="{Binding Loc[Episodes.BtnClearQueue]}" Style="{StaticResource MiniButton}"
+                                            Command="{Binding ClearAllQueueCommand}"
+                                            ToolTip="{Binding Loc[Episodes.BtnClearQueueTip]}"/>
+                                </DockPanel>
+
+                                <Border Grid.Row="1" Background="#1C1C20"
+                                        BorderBrush="{StaticResource Border}" BorderThickness="1,1,1,0"
+                                        Padding="8,0,17,0">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="22"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="56"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0"
+                                                  Style="{StaticResource TableCheckBox}"
+                                                  IsThreeState="False"
+                                                  IsChecked="{Binding SelectAllCurrentSeason, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsIdle}"
+                                                  ToolTip="{Binding Loc[Episodes.ColSelectAllTip]}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Loc[Episodes.ColState]}" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Loc[Episodes.ColCode]}" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Loc[Episodes.ColTitle]}" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Loc[Episodes.ColStatus]}" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <ListBox Grid.Row="2" ItemsSource="{Binding EpisodeRows}"
+                                         ItemContainerStyle="{StaticResource CompactListBoxItem}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="22"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="56"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0"
+                                                          Style="{StaticResource TableCheckBox}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Glyph}"
+                                                           Foreground="{Binding StateBrush}"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Code}"
+                                                           Style="{StaticResource MonoText}"
+                                                           Foreground="{StaticResource Muted}"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Title}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding DetailDisplay}"
+                                                           Style="{StaticResource MonoText}"
+                                                           Foreground="{Binding StateBrush}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="8,0,0,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+
+                            <!-- Right: Blend-style tabbed track inspector -->
+                            <TabControl Grid.Column="2" IsEnabled="{Binding IsIdle}">
+                                <TabItem Header="{Binding AudioTabHeader}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="4">
+                                            <ItemsControl ItemsSource="{Binding AudioLocales.Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding Display}"
+                                                                  IsChecked="{Binding Selected}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <Border Grid.Row="1" Style="{StaticResource WarnBanner}" Margin="4"
+                                                Visibility="{Binding DubWarningVisible}">
+                                            <TextBlock Text="{Binding DubWarning}" Foreground="{StaticResource Warn}"
+                                                       FontSize="10.5" TextWrapping="Wrap"/>
+                                        </Border>
+                                    </Grid>
+                                </TabItem>
+
+                                <TabItem Header="{Binding SubtitleTabHeader}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                                        <ItemsControl ItemsSource="{Binding SubtitleLocales.Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Display}"
+                                                              IsChecked="{Binding Selected}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </TabItem>
+
+                                <TabItem Header="{Binding CaptionTabHeader}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                                        <ItemsControl ItemsSource="{Binding CaptionLocales.Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Display}"
+                                                              IsChecked="{Binding Selected}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+                        </Grid>
+                    </Grid>
+                </HeaderedContentControl>
+            </Grid>
+
+            <!-- ===================================================== SPLITTER -->
+            <GridSplitter x:Name="OutputSplitter"
+                          Grid.Row="2"
+                          ResizeDirection="Rows"
+                          ResizeBehavior="PreviousAndNext"
+                          ShowsPreview="False"/>
+
+            <!-- ============================================== RUN & OUTPUT DOCK -->
+            <HeaderedContentControl Grid.Row="3" Header="{Binding Loc[Output.PanelHeader]}"
+                                    BorderBrush="{StaticResource Ok}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Button Content="{Binding DownloadButtonText}" MinWidth="112"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding DownloadCommand}"/>
+                            <Button Content="{Binding Loc[Output.Cancel]}" Width="68" Margin="6,0,0,0"
+                                    Style="{StaticResource DangerButton}"
+                                    Command="{Binding CancelCommand}"/>
+                            <Button Content="{Binding Loc[Output.CleanTemp]}" Margin="6,0,0,0"
+                                    Command="{Binding CleanTempCommand}"/>
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Margin="10,0,0,0">
+                            <TextBlock Text="{Binding Loc[Output.ProgressLabel]}"
+                                       Foreground="{StaticResource Muted}"
+                                       FontSize="11"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0.0}%}"
+                                       Style="{StaticResource MonoText}"
+                                       Foreground="{StaticResource Accent}"
+                                       FontWeight="SemiBold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding QueueSummary}"
+                                   Margin="12,0,0,0"
+                                   FontSize="11"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasQueueSelection}" Value="True">
+                                            <Setter Property="Foreground" Value="#F2A46D"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </DockPanel>
+
+                    <ProgressBar Grid.Row="1" Margin="0,7,0,7" Maximum="100"
+                                 Value="{Binding ProgressPercent}"/>
+
+                    <TextBox x:Name="LogBox"
+                             Grid.Row="2"
+                             Style="{StaticResource LogTextBox}"
+                             Text="{Binding LogText, Mode=OneWay}"
+                             IsReadOnly="True" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.ScrollChanged="OnLogScrollChanged"
+                             TextChanged="OnLogTextChanged"
+                             IsTabStop="False"/>
+                </Grid>
+            </HeaderedContentControl>
+        </Grid>
+
+        <!-- =============================================== BOTTOM VS STATUS BAR -->
+        <Border Grid.Row="3" Padding="10,0" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource StatusIdleBg}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding RunFailed}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource StatusFailBg}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource StatusBusyBg}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusLine}" FontSize="11"
+                           Foreground="{StaticResource TextStrong}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                           Text="{Binding OutputDirectory}"
+                           Style="{StaticResource MonoText}" FontSize="10.5"
+                           Foreground="{StaticResource Text}" Opacity="0.78"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
