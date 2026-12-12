@@ -9,7 +9,7 @@ namespace CrdlGui.Services;
 /// </summary>
 public static class TempCleaner
 {
-    private static readonly string[] Patterns =
+    private static readonly string[] FilePatterns =
     {
         "crdl-video-*",
         "crdl-audio-*",
@@ -18,14 +18,16 @@ public static class TempCleaner
         "crdlgui-*.txt"
     };
 
-    /// <summary>Returns how many files were deleted.</summary>
+    private const string StagingDirectoryPattern = "crdlgui-stage-*";
+
+    /// <summary>Returns how many temp files and staging directories were deleted.</summary>
     public static int Clean(TimeSpan? olderThan = null)
     {
         var removed = 0;
         var cutoff = olderThan is { } age ? DateTime.UtcNow - age : (DateTime?)null;
         var temp = Path.GetTempPath();
 
-        foreach (var pattern in Patterns)
+        foreach (var pattern in FilePatterns)
         {
             IEnumerable<string> matches;
             try
@@ -53,6 +55,47 @@ public static class TempCleaner
             }
         }
 
+        IEnumerable<string> stagingDirs;
+        try
+        {
+            stagingDirs = Directory.EnumerateDirectories(temp, StagingDirectoryPattern);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return removed;
+        }
+
+        foreach (var dir in stagingDirs)
+        {
+            try
+            {
+                if (cutoff is { } limit && GetLatestWriteTimeUtc(dir) > limit) continue;
+                Directory.Delete(dir, recursive: true);
+                removed++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Staging folder may still be in use by a live or dying process.
+            }
+        }
+
         return removed;
+    }
+
+    private static DateTime GetLatestWriteTimeUtc(string directory)
+    {
+        var latest = Directory.GetLastWriteTimeUtc(directory);
+        try
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.AllDirectories))
+            {
+                var ts = Directory.GetLastWriteTimeUtc(entry);
+                if (ts > latest) latest = ts;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+        return latest;
     }
 }

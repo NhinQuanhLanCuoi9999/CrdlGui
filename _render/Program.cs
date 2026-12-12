@@ -12,7 +12,7 @@ namespace CrdlRender;
 /// <summary>
 /// Renders the main window offscreen to a PNG so layout can be inspected without
 /// ever opening a visible window.
-/// Usage: CrdlRender [output] [width] [height] [--demo] [--nonpremium] [--lang en|vi]
+/// Usage: CrdlRender [output] [width] [height] [--demo] [--nonpremium] [--compat] [--lang en|vi]
 ///
 /// The window's content is reparented into a fixed-size Border before rendering,
 /// which gives the visual root a definite size and origin. Rendering the content
@@ -29,6 +29,7 @@ internal static class Program
     {
         var demo = false;
         var nonPremium = false;
+        var compat = false;
         var lang = "en";
         string? explicitOutput = null;
         var positional = new List<string>();
@@ -43,6 +44,10 @@ internal static class Program
             else if (string.Equals(arg, "--nonpremium", StringComparison.OrdinalIgnoreCase))
             {
                 nonPremium = true;
+            }
+            else if (string.Equals(arg, "--compat", StringComparison.OrdinalIgnoreCase))
+            {
+                compat = true;
             }
             else if (string.Equals(arg, "--lang", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
             {
@@ -128,8 +133,8 @@ internal static class Program
 
             if (demo)
             {
-                DemoData.Populate(vm, window, premium: !nonPremium);
-                Console.WriteLine($"mode     : demo (seeded data, lang={lang})");
+                DemoData.Populate(vm, window, premium: !nonPremium, upstreamCompat: compat);
+                Console.WriteLine($"mode     : demo (seeded data, compat={compat}, lang={lang})");
             }
             else
             {

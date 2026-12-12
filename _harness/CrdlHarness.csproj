@@ -13,10 +13,15 @@
   <ItemGroup>
     <!-- Reuse the GUI's service layer instead of duplicating it. -->
     <Compile Include="Program.cs"/>
+    <Compile Include="..\Services\CrdlCapabilities.cs" Link="Services\CrdlCapabilities.cs"/>
     <Compile Include="..\Services\CrdlLocator.cs" Link="Services\CrdlLocator.cs"/>
     <Compile Include="..\Services\CrdlRunner.cs" Link="Services\CrdlRunner.cs"/>
     <Compile Include="..\Services\CrdlCommands.cs" Link="Services\CrdlCommands.cs"/>
+    <Compile Include="..\Services\CrunchyrollClient.cs" Link="Services\CrunchyrollClient.cs"/>
     <Compile Include="..\Services\TempCleaner.cs" Link="Services\TempCleaner.cs"/>
+    <Compile Include="..\Services\UpstreamOutputParser.cs" Link="Services\UpstreamOutputParser.cs"/>
+    <Compile Include="..\Services\UpstreamDownloadSession.cs" Link="Services\UpstreamDownloadSession.cs"/>
+    <Compile Include="..\Services\WvdInspector.cs" Link="Services\WvdInspector.cs"/>
     <Compile Include="..\Models\CrdlModels.cs" Link="Models\CrdlModels.cs"/>
   </ItemGroup>
 

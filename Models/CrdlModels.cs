@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace CrdlGui.Models;
 
-/// <summary>One series returned by <c>crdl.exe --search</c>.</summary>
+/// <summary>One series returned by Crunchyroll search or <c>crdl.exe --search</c>.</summary>
 public sealed class SearchHit
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";
@@ -16,7 +16,7 @@ public sealed class SearchHit
     public string Display => string.IsNullOrEmpty(Poster) ? Title : Title;
 }
 
-/// <summary>One season returned by <c>crdl.exe --list series/&lt;id&gt;</c>.</summary>
+/// <summary>One season returned by Crunchyroll season listing or <c>crdl.exe --list series/&lt;id&gt;</c>.</summary>
 public sealed class SeasonEntry : INotifyPropertyChanged
 {
     private int _selectedCount;
@@ -67,7 +67,7 @@ public sealed class SeasonEntry : INotifyPropertyChanged
 }
 
 /// <summary>
-/// One episode returned by <c>crdl.exe --list season/&lt;id&gt;</c>. AudioGuid maps
+/// One episode returned by Crunchyroll episode listing or <c>crdl.exe --list season/&lt;id&gt;</c>. AudioGuid maps
 /// a dub locale to the playback GUID that carries it; Subs lists the translation
 /// locales the episode actually offers.
 /// </summary>

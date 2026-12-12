@@ -10,8 +10,8 @@
     <RootNamespace>CrdlGui</RootNamespace>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <!-- Development-only projects that must not join the GUI build. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);_harness\**;_render\**</DefaultItemExcludes>
+    <!-- Development-only projects and tests that must not join the GUI build. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);_harness\**;_render\**;_tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>

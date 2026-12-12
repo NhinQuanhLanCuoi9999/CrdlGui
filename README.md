@@ -1,20 +1,24 @@
 # CrdlGui
 
-A Windows desktop GUI (WPF, .NET 10) for the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) of [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader), with built-in **English** and **Vietnamese (`EN | VI`)** language switching.
+A Windows desktop GUI (WPF, .NET 10) for [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader), with built-in **English** and **Vietnamese (`EN | VI`)** language switching.
+
+`CrdlGui` uses a **Hybrid architecture** and works out-of-the-box with **both** stock [`CuteTenshii/crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader) releases (`1.6.0` and `master`) **and** the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) ([PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86), recommended).
 
 <details>
 <summary><strong>Tiếng Việt</strong></summary>
 
-**CrdlGui** là giao diện desktop Windows (WPF, .NET 10) dành cho nhánh [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) của bản fork [`crunchyroll-downloader`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) (gốc từ [`CuteTenshii/crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader)), hỗ trợ chuyển đổi trực tiếp giữa **Tiếng Anh** và **Tiếng Việt** (`EN | VI`).
+**CrdlGui** là giao diện desktop Windows (WPF, .NET 10) dành cho [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader), hỗ trợ chuyển đổi trực tiếp giữa **Tiếng Anh** và **Tiếng Việt** (`EN | VI`).
 
-> **Lưu ý:** Cần dùng `crdl.exe` build từ nhánh [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) (đang chờ gộp ở [PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)); bản phát hành gốc hiện chưa có các cờ CLI này nên sẽ báo lỗi.
+> **Kiến trúc Hybrid — ưu tiên CLI PR #86 và hỗ trợ bản gốc qua URL trực tiếp:**
+> - **Nhánh fork [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) ([PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)) *(Khuyến nghị)*:** Khi phát hiện cờ `--check-auth`, `--search`, `--list`, `--json-progress`, `CrdlGui` ưu tiên gọi trực tiếp `crdl.exe` cho xác thực cookie, tìm kiếm, liệt kê season/tập, tiến trình JSON, truyền thẳng `--wvd`, `--output-dir` và kiểm tra license thật qua `--check-license`.
+> - **Bản gốc [`CuteTenshii/crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader) (`1.6.0` và `master`):** Tệp `.wvd` được kiểm tra ngoại tuyến bằng C# thuần (`WvdInspector`). Cookie/tìm kiếm/liệt kê sẽ thử qua C# HTTP trước; nếu Cloudflare chặn kết nối HTTP trực tiếp từ .NET, cookie đã lưu vẫn được giữ nguyên và bạn có thể **dán thẳng URL `/series/` hoặc `/watch/`** để xếp hàng tải ngay qua chế độ tương thích bản gốc (bỏ cờ không hỗ trợ, cách ly `.wvd` vào thư mục tạm riêng, tự di chuyển tệp `.mkv` trên `1.6.0` khi thiếu `--output-dir`, phân tích log chữ và xác minh tệp đầu ra trên đĩa). Lưu ý: kiểm tra license trực tiếp (`--check-license`) sẽ bị vô hiệu hóa ở chế độ bản gốc.
 
-- Lưu cookie `etp_rt` mã hoá cục bộ qua Windows DPAPI và kiểm tra trạng thái tài khoản / Premium.
-- Kiểm tra tệp Widevine `.wvd` ngoại tuyến và tuỳ chọn kiểm tra license theo yêu cầu.
-- Tìm kiếm series hoặc dán trực tiếp URL `/series/` và `/watch/`.
+- Lưu cookie `etp_rt` mã hoá cục bộ qua Windows DPAPI và kiểm tra trạng thái tài khoản / Premium bằng C# thuần.
+- Kiểm tra tệp Widevine `.wvd` (v1/v2 hoặc cặp `client_id.bin` / `private_key.pem`) ngoại tuyến bằng C# thuần và tuỳ chọn kiểm tra license thật khi dùng bản PR #86.
+- Tìm kiếm series hoặc dán trực tiếp URL `/series/` và `/watch/` (tự phân giải tập phim về series).
 - Chọn từng tập theo từng season, nhận diện tập đã tải trên đĩa và tải tuần tự nhiều season.
 - Chọn track Audio, Phụ đề, CC, chất lượng video/audio và thời gian chờ giữa các tập.
-- Xem log tiến trình trực tiếp và dọn tệp tạm.
+- Hiển thị badge trạng thái `crdl.exe` trên thanh tiêu đề (`PR #86`, `master`, `1.6.0`, hoặc `thiếu`), xem log tiến trình trực tiếp và dọn tệp tạm.
 
 </details>
 
@@ -31,24 +35,30 @@ A Windows desktop GUI (WPF, .NET 10) for the [`pr/cli-support` fork](https://git
 
 ## Features
 
+- **Hybrid Backend & Automatic Capability Probing:** Probes `crdl.exe -h` on startup (and on clicking the header chip) to display the active backend mode (`PR #86`, `master`, `1.6.0`, or `missing`):
+  - **PR #86 CLI-First Mode (Recommended):** When `crdl.exe` supports `--check-auth`, `--search`, `--list`, and `--json-progress`, `CrdlGui` routes auth, search, and season/episode listing directly through `crdl.exe` (using `crdl.exe`'s HTTP/TLS stack), plus live JSON progress, direct `--wvd`, `--output-dir`, and optional live `--check-license`.
+  - **Offline Widevine `.wvd` Inspection:** `.wvd` (`v1`/`v2`) and `client_id.bin` + `private_key.pem` checks always run locally and offline in pure C# (RSA key validation + DRM certificate inspection).
+  - **Upstream Compatibility & Direct URL Fallback (`1.6.0` / `master`):** When `crdl.exe` lacks PR #86 CLI query flags, `CrdlGui` attempts native C# auth/search/listing; if Crunchyroll/Cloudflare blocks direct .NET HTTP requests, your saved cookie is preserved and you can paste any `/series/` or `/watch/` URL directly into the URL box to queue a **Direct URL download** through upstream compatibility mode (omits unsupported flags, isolates the chosen `.wvd` in a temporary staging workspace, relocates `.mkv` files on `1.6.0`, parses upstream stdout progress/errors, and verifies `.mkv` files on disk even when upstream exits `0`).
 - **English & Vietnamese UI:** Switch between `EN` and `VI` directly in the header bar without restarting; your choice is saved automatically.
-- **Account & Cookie Handling:** Stores your `etp_rt` cookie encrypted locally with Windows DPAPI, verifies account/Premium status, and masks the cookie in console logs.
-- **Widevine `.wvd` Checks:** Inspects `.wvd` device metadata offline, with an optional on-demand live license test.
+- **Account & Cookie Handling:** Stores your `etp_rt` cookie encrypted locally with Windows DPAPI, verifies account/Premium status, and redacts cookies and bearer tokens from console logs.
+- **Widevine `.wvd` Checks:** Inspects `.wvd` device metadata offline (RSA key validation + DRM certificate details), with an optional on-demand live license test when `crdl.exe` supports `--check-license`.
 - **Series Search & URL Input:** Search Crunchyroll directly or paste a `/series/` or `/watch/` URL.
 - **Per-Season Selection & Multi-Season Queue:** Check individual episodes or use `All`, `Missing`, `None`, and `Refresh`. Selections are remembered per season and downloaded sequentially with a configurable delay.
 - **Already-Downloaded Detection:** Detects existing `.mkv` files in the output directory matching `crdl`'s naming convention.
 - **Track & Quality Controls:** Select video quality (`1080p`–`360p`), audio quality (`192k`–`96k`), and Audio / Subtitle / Closed Caption languages, with warnings for multi-dub stream limits and non-Premium accounts.
-- **Live Output & Temp Cleanup:** View live progress output, cancel active runs cleanly, and clean up leftover temporary files.
+- **Live Output & Temp Cleanup:** View live progress output, cancel active runs cleanly, and clean up leftover temporary files and staging folders.
 
 ## Requirements
 
 - **OS:** Windows 10 / 11 (x64)
-- **Backend (`crdl.exe`):** Build from the [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) branch of [`NhinQuanhLanCuoi9999/crunchyroll-downloader`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support), which adds `--json-progress`, `--check`, `--check-auth`, `--check-license`, `--search`, `--list`, and `--wvd` (proposed upstream in [PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)). Stock upstream releases of `CuteTenshii/crunchyroll-downloader` do **not** work until PR #86 is merged.
+- **Backend (`crdl.exe`):** Either:
+  - **Recommended:** [`NhinQuanhLanCuoi9999/crunchyroll-downloader` (`pr/cli-support` branch)](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) / [PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86) for CLI auth/search/listing, live JSON progress, direct `--wvd`, `--output-dir`, and live `--check-license`.
+  - **Stock Upstream:** [`CuteTenshii/crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader) (`1.6.0` release or `master` branch) — works via compatibility mode, including **Direct URL** `/series/` & `/watch/` downloads even if Cloudflare blocks direct .NET C# API calls (live `--check-license` is disabled).
 - **FFmpeg:** Required by `crdl.exe` for muxing
 - **Widevine device:** Your own `.wvd` file (or `client_id.bin` / `private_key.pem`)
 - **Crunchyroll account:** An active Crunchyroll Premium `etp_rt` cookie
 
-To build a compatible `crdl.exe` from the fork (requires [Go 1.25+](https://go.dev/dl/)):
+To build `crdl.exe` from the recommended `pr/cli-support` fork (requires [Go 1.25+](https://go.dev/dl/)):
 
 ```powershell
 git clone -b pr/cli-support https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader.git
@@ -76,6 +86,9 @@ dotnet build CrdlGui.csproj -c Release
 # Run
 dotnet run --project CrdlGui.csproj
 
+# Run service-layer console harness (naming, caps, compat, wvd, auth, search, list, resolve)
+dotnet run --project _harness\CrdlHarness.csproj -- compat
+
 # Publish standalone executable
 dotnet publish CrdlGui.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
@@ -90,7 +103,7 @@ All local state is stored under `%LocalAppData%\CrdlGui\`:
 
 ## Credits
 
-- **[CuteTenshii / crunchyroll-downloader](https://github.com/CuteTenshii/crunchyroll-downloader)** (MIT License) — Original core CLI downloader (`crdl`) that powers all authentication, catalog lookup, DRM decryption, and downloading. `CrdlGui` targets the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) ([PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)) for structured CLI inspection, search, listing, and JSON progress.
+- **[CuteTenshii / crunchyroll-downloader](https://github.com/CuteTenshii/crunchyroll-downloader)** (MIT License) — Original core CLI downloader (`crdl`) that powers media downloading and DRM decryption, supported directly in compatibility mode (`1.6.0` / `master`) as well as via the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) ([PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)).
 - **[FFmpeg](https://ffmpeg.org/)** — Media muxing backend used by `crdl`.
 - **[.NET & WPF](https://dotnet.microsoft.com/)** — Windows desktop UI framework.
 

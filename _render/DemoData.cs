@@ -14,10 +14,57 @@ namespace CrdlRender;
 /// </summary>
 internal static class DemoData
 {
-    public static void Populate(MainViewModel vm, MainWindow? window = null, bool premium = true)
+    public static void Populate(MainViewModel vm, MainWindow? window = null, bool premium = true, bool upstreamCompat = false)
     {
         var loc = Loc.Instance;
         var country = loc.IsVietnamese ? "VN" : "US";
+
+        var demoCaps = upstreamCompat
+            ? new CrdlCapabilities
+            {
+                ExecutablePath = @"C:\tools\crdl.exe",
+                Exists = true,
+                ExitCode = 2,
+                HasFile = true,
+                HasUrl = true,
+                HasSeason = true,
+                HasDownloadDelay = true,
+                HasEtpRt = true,
+                HasAudioLang = true,
+                HasSubsLang = true,
+                HasCcLang = true,
+                HasVideoQuality = true,
+                HasAudioQuality = true,
+                Flavor = CrdlBinaryFlavor.Upstream160
+            }
+            : new CrdlCapabilities
+            {
+                ExecutablePath = @"C:\tools\crdl.exe",
+                Exists = true,
+                ExitCode = 2,
+                HasCheck = true,
+                HasCheckLicense = true,
+                HasCheckAuth = true,
+                HasSearch = true,
+                HasList = true,
+                HasWvd = true,
+                HasJsonProgress = true,
+                HasHeadless = true,
+                HasOutputDir = true,
+                HasFile = true,
+                HasUrl = true,
+                HasSeason = true,
+                HasDownloadDelay = true,
+                HasEtpRt = true,
+                HasSearchLimit = true,
+                HasAudioLang = true,
+                HasSubsLang = true,
+                HasCcLang = true,
+                HasVideoQuality = true,
+                HasAudioQuality = true,
+                Flavor = CrdlBinaryFlavor.FullCli
+            };
+        InvokeMethod(vm, "ApplyCapabilities", demoCaps, @"C:\tools\crdl.exe", @"C:\tools\ffmpeg.exe");
 
         // Use an obviously synthetic placeholder (rendered only as password dots)
         // so the Download button and cookie length indicator reflect a signed-in run.
@@ -112,34 +159,58 @@ internal static class DemoData
         foreach (var item in vm.CaptionLocales.Items) item.Selected = item.Code == "en-US";
         InvokeMethod(vm, "RaiseLocaleTabHeaders");
 
-        var log = string.Join(Environment.NewLine, new[]
+        var logLines = new List<string>();
+        if (upstreamCompat)
         {
-            $"[19:42:01] » {loc["Cmd.TestCookie"]}: crdl.exe --check-auth --etp-rt *** --json-progress",
-            $"[19:42:02] {{\"event\":\"check\",\"check\":\"auth\",\"ok\":true,\"premium\":{(premium ? "true" : "false")},\"country\":\"{country}\"}}",
-            $"[19:42:05] » {loc.Format("Cmd.SearchQuery", "slime")}: crdl.exe --search slime --search-limit 25 --etp-rt *** --json-progress",
-            "[19:42:06] {\"event\":\"search_result\",\"id\":\"GYZJ43JMR\",\"title\":\"That Time I Got Reincarnated as a Slime\"}",
-            $"[19:42:14] » {loc["Cmd.LoadSeasons"]}: crdl.exe --list series/GYZJ43JMR --etp-rt *** --json-progress",
-            "[19:42:15] {\"event\":\"season\",\"id\":\"GYDKV0K36\",\"season_number\":1}",
-            "[19:42:15] {\"event\":\"season\",\"id\":\"G609CXQQ3\",\"season_number\":2}",
-            $"[19:42:22] » {loc.Format("Cmd.LoadEpisodesSeason", "Season 1")}: crdl.exe --list season/GYDKV0K36 --etp-rt *** --json-progress",
-            "[19:42:24] {\"event\":\"episode\",\"id\":\"GRQW9GW7R\",\"season\":1,\"episode\":1,\"title\":\"The Storm Dragon, Veldora\"}",
-            "[19:42:25] {\"event\":\"episode\",\"id\":\"GRDKDK2WY\",\"season\":1,\"episode\":6,\"title\":\"Shizu\"}",
-            $"[19:42:40] » {loc["Cmd.Download"]}: crdl.exe --file crdlgui-8f2a.txt --etp-rt *** --json-progress",
-            "[19:42:41] {\"event\":\"season_start\",\"series\":\"That Time I Got Reincarnated as a Slime\",\"season\":1,\"episodes\":7}",
-            "[19:42:41] Downloading: The Storm Dragon, Veldora (S01E01) from That Time I Got Reincarnated as a Slime",
-            "[19:42:43] Downloading video: started",
-            "[19:42:43] Downloading 日本語 audio: started",
-            "[19:42:52] Downloading video: finished",
-            "[19:42:53] Downloading 日本語 audio: finished",
-            "[19:42:53] {\"event\":\"episode_done\",\"episode\":1,\"ok\":true}",
-            "[19:43:20] Downloading: Battle at the Goblin Village (S01E03)",
-            "[19:43:20] Downloading video: started",
-            "[19:43:31] Downloading video: 62% (74/120 segments) 4.2 Mbps",
-            "[19:43:40] ! Audio locale ta-IN is not available for episode 5, skipping it.",
-            "[19:43:41] Error: the current subscription does not have access to this content",
-            "[19:43:41] {\"event\":\"episode_done\",\"episode\":5,\"ok\":false,\"error\":\"playback error: the current subscription does not have access to this content\"}"
-        });
-        Set(vm, "LogText", log);
+            logLines.Add($"[19:42:01] » {loc["Cmd.TestCookie"]}: POST /auth/v1/token (native)");
+            logLines.Add($"[19:42:02] [auth] ok=true premium={(premium ? "true" : "false")} country={country}");
+            logLines.Add($"[19:42:03] » {loc["Cmd.TestDevice"]}: device.wvd (offline)");
+            logLines.Add("[19:42:03] [wvd] ok=true ANDROID L3 · sysid 4464 · cert 2024-06-01 · Generic Android CDM");
+            logLines.Add($"[19:42:05] » {loc.Format("Cmd.SearchQuery", "slime")}: GET /content/v2/discover/search (native)");
+            logLines.Add($"[19:42:06] {loc.Format("Log.SearchHits", 4)}");
+            logLines.Add($"[19:42:40] {loc.Format("Log.CompatDownloadMode", demoCaps.Summary)}");
+            logLines.Add($"[19:42:40] » {loc["Cmd.Download"]}: crdl.exe --file crdlgui-8f2a.txt --etp-rt *** --video-quality 1080p --audio-quality 192k --audio-lang ja-JP,en-US --subs-lang en-US,vi-VN --cc-lang en-US --download-delay 3m");
+            logLines.Add("[19:42:41] === [1/4] https://www.crunchyroll.com/watch/GRQW9GW7R/the-storm-dragon-veldora ===");
+            logLines.Add("[19:42:41] Downloading: The Storm Dragon, Veldora (S01E01) from That Time I Got Reincarnated as a Slime");
+            logLines.Add("[19:42:43] Downloading video: started");
+            logLines.Add("[19:42:43] Downloading 日本語 audio: started");
+            logLines.Add("[19:42:52] Downloading video: finished");
+            logLines.Add("[19:42:53] Downloading 日本語 audio: finished");
+            logLines.Add("[19:42:53] Download finished! Output file: That Time I Got Reincarnated as a Slime S01E01 - The Storm Dragon, Veldora [1080p].mkv");
+            logLines.Add("[19:43:20] === [3/4] https://www.crunchyroll.com/watch/G000000002/x ===");
+            logLines.Add("[19:43:20] Downloading: Battle at the Goblin Village (S01E03) from That Time I Got Reincarnated as a Slime");
+            logLines.Add("[19:43:21] Downloading video: started");
+            logLines.Add("[19:43:40] Error: playback error (the current subscription does not have access to this content)");
+        }
+        else
+        {
+            logLines.Add($"[19:42:01] » {loc["Cmd.TestCookie"]}: crdl.exe --check-auth --etp-rt *** --json-progress");
+            logLines.Add($"[19:42:02] {{\"event\":\"check\",\"check\":\"auth\",\"ok\":true,\"premium\":{(premium ? "true" : "false")},\"country\":\"{country}\"}}");
+            logLines.Add($"[19:42:03] » {loc["Cmd.TestDevice"]}: device.wvd (offline)");
+            logLines.Add("[19:42:03] [wvd] ok=true ANDROID L3 · sysid 4464 · cert 2024-06-01 · Generic Android CDM");
+            logLines.Add($"[19:42:05] » {loc.Format("Cmd.SearchQuery", "slime")}: crdl.exe --search slime --search-limit 25 --etp-rt *** --json-progress");
+            logLines.Add("[19:42:06] {\"event\":\"search_result\",\"id\":\"GYZJ43JMR\",\"title\":\"That Time I Got Reincarnated as a Slime\"}");
+            logLines.Add($"[19:42:14] » {loc["Cmd.LoadSeasons"]}: crdl.exe --list series/GYZJ43JMR --etp-rt *** --json-progress");
+            logLines.Add("[19:42:15] {\"event\":\"season\",\"id\":\"GYDKV0K36\",\"season_number\":1}");
+            logLines.Add($"[19:42:22] » {loc.Format("Cmd.LoadEpisodesSeason", "Season 1")}: crdl.exe --list season/GYDKV0K36 --etp-rt *** --json-progress");
+            logLines.Add("[19:42:24] {\"event\":\"episode\",\"id\":\"GRQW9GW7R\",\"season\":1,\"episode\":1,\"title\":\"The Storm Dragon, Veldora\"}");
+            logLines.Add($"[19:42:40] » {loc["Cmd.Download"]}: crdl.exe --file crdlgui-8f2a.txt --etp-rt *** --video-quality 1080p --audio-quality 192k --output-dir C:\\Videos\\Crunchyroll --json-progress --wvd C:\\widevine\\device.wvd");
+            logLines.Add("[19:42:41] {\"event\":\"season_start\",\"series\":\"That Time I Got Reincarnated as a Slime\",\"season\":1,\"episodes\":7}");
+            logLines.Add("[19:42:41] Downloading: The Storm Dragon, Veldora (S01E01) from That Time I Got Reincarnated as a Slime");
+            logLines.Add("[19:42:43] Downloading video: started");
+            logLines.Add("[19:42:43] Downloading 日本語 audio: started");
+            logLines.Add("[19:42:52] Downloading video: finished");
+            logLines.Add("[19:42:53] Downloading 日本語 audio: finished");
+            logLines.Add("[19:42:53] {\"event\":\"episode_done\",\"episode\":1,\"ok\":true}");
+            logLines.Add("[19:43:20] Downloading: Battle at the Goblin Village (S01E03)");
+            logLines.Add("[19:43:20] Downloading video: started");
+            logLines.Add("[19:43:31] Downloading video: 62% (74/120 segments) 4.2 Mbps");
+            logLines.Add("[19:43:40] ! Audio locale ta-IN is not available for episode 5, skipping it.");
+            logLines.Add("[19:43:41] Error: the current subscription does not have access to this content");
+            logLines.Add("[19:43:41] {\"event\":\"episode_done\",\"episode\":5,\"ok\":false,\"error\":\"playback error: the current subscription does not have access to this content\"}");
+        }
+
+        Set(vm, "LogText", string.Join(Environment.NewLine, logLines));
     }
 
     /// <summary>
@@ -190,9 +261,9 @@ internal static class DemoData
         cache.GetType().GetProperty("Item")!.SetValue(cache, entry, new object[] { seasonId });
     }
 
-    private static void InvokeMethod(object target, string name)
+    private static void InvokeMethod(object target, string name, params object?[] args)
     {
         var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-        method?.Invoke(target, null);
+        method?.Invoke(target, args);
     }
 }

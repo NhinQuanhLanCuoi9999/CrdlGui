@@ -36,12 +36,14 @@ public sealed class EpisodeRow : ObservableObject
     private bool _isSelected;
     private bool _isOnDisk;
 
+    public string Id { get; init; } = "";
+    public bool IsDirectUrl { get; init; }
     public required int Season { get; init; }
     public required int Episode { get; init; }
     public required string Title { get; init; }
     public required string Url { get; init; }
 
-    public string Code => $"S{Season:00}E{Episode:00}";
+    public string Code => IsDirectUrl ? "URL" : $"S{Season:00}E{Episode:00}";
 
     /// <summary>Row label, e.g. "S01E03  Killing Magic".</summary>
     public string Display => string.IsNullOrEmpty(Title) ? Code : $"{Code}  {Title}";

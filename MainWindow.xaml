@@ -15,6 +15,15 @@
 
     <Window.Resources>
         <conv:OkFailBrushConverter x:Key="OkFailBrush"/>
+        <Style x:Key="StatusChipButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource Panel}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="MinHeight" Value="22"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -72,14 +81,17 @@
                                          ToolTip="{Binding Loc[Lang.ViTooltip]}"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource StatusChip}" Margin="0,0,6,0">
+                    <Button Style="{StaticResource StatusChipButton}" Margin="0,0,6,0"
+                            Command="{Binding RefreshCapabilitiesCommand}"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="{Binding CrdlBadgeTooltip}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Rectangle Width="6" Height="6" Margin="0,0,6,0"
-                                       Fill="{Binding HasCrdl, Converter={StaticResource OkFailBrush}}"/>
-                            <TextBlock Text="crdl.exe" Style="{StaticResource MonoText}"
+                                       Fill="{Binding CrdlStatusBrush}"/>
+                            <TextBlock Text="{Binding CrdlBadgeText}" Style="{StaticResource MonoText}"
                                        Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Border>
+                    </Button>
                     <Border Style="{StaticResource StatusChip}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Rectangle Width="6" Height="6" Margin="0,0,6,0"
@@ -194,7 +206,13 @@
                                 Style="{StaticResource SubtleButton}"
                                 HorizontalAlignment="Left" Margin="0,5,0,0"
                                 Command="{Binding TestDeviceLicenseCommand}"
-                                ToolTip="{Binding Loc[Setup.TestLicenseTooltip]}"/>
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="{Binding TestLicenseTooltip}"/>
+                        <TextBlock Text="{Binding LicenseUnsupportedNote}"
+                                   Style="{StaticResource Caption}"
+                                   FontSize="10.5"
+                                   Margin="0,3,0,0"
+                                   Visibility="{Binding LicenseUnsupportedNoteVisible}"/>
                     </StackPanel>
 
                     <!-- separator + output + quality + delay -->

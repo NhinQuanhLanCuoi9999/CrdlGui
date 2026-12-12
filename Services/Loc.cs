@@ -65,6 +65,16 @@ public sealed class Loc : INotifyPropertyChanged
         // Header & language switcher
         ["Lang.EnTooltip"] = "Switch interface to English",
         ["Lang.ViTooltip"] = "Switch interface to Vietnamese",
+        ["Backend.ChipFull"] = "crdl.exe · PR #86",
+        ["Backend.ChipMaster"] = "crdl.exe · master",
+        ["Backend.ChipLegacy"] = "crdl.exe · 1.6.0",
+        ["Backend.ChipMissing"] = "crdl.exe · missing",
+        ["Backend.ChipUnsupported"] = "crdl.exe · error",
+        ["Backend.TipFull"] = "crdl.exe (PR #86 fork): full CLI support (--json-progress, --wvd, --output-dir, --check-license). Click to re-probe.",
+        ["Backend.TipMaster"] = "Stock crdl.exe (master) in compatibility mode: auth, search, listing, and .wvd checks run natively in C#; downloads stage .wvd and parse text progress. Live --check-license is unavailable. Click to re-probe.",
+        ["Backend.TipLegacy"] = "Stock crdl.exe (1.6.0) in compatibility mode: auth, search, listing, and .wvd checks run natively in C#; downloads stage .wvd, relocate .mkv files, and parse text progress. Live --check-license is unavailable. Click to re-probe.",
+        ["Backend.TipMissing"] = "crdl.exe not found — auth, search, episode listing, and offline .wvd checks still work natively. Place crdl.exe beside CrdlGui.exe to enable downloads, then click to re-scan.",
+        ["Backend.TipUnsupported"] = "crdl.exe could not be verified ({0}). Auth, search, listing, and offline .wvd checks still work natively. Click to re-probe.",
 
         // Setup expander
         ["Setup.Header"] = "CONNECTION & DEVICE",
@@ -78,12 +88,16 @@ public sealed class Loc : INotifyPropertyChanged
         ["Setup.CookieHintPremium"] = "Cookie is valid for Premium content.",
         ["Setup.CookieHintNoPremium"] = "Cookie is active, but this account has no Premium entitlement — playback will be refused.",
         ["Setup.CookieHintInvalid"] = "Grab a fresh cookie: F12 → Application → Cookies → etp_rt.",
+        ["Setup.CookieHintCloudflare"] = "Cloudflare blocked direct C# HTTP requests (saved cookie preserved). Use a pr/cli-support crdl.exe build for CLI verification, or paste a /series/ or /watch/ URL below to download directly.",
         ["Setup.PremiumWarning"] = "Cookie is valid, but this account does NOT have Premium. Search and episode listing still work, but downloads will be refused with \"does not have access to this content\".",
 
         ["Setup.WvdLabel"] = "Widevine device (.wvd)",
         ["Setup.BrowseWvdTooltip"] = "Choose .wvd file",
         ["Setup.TestLicenseBtn"] = "Test live license (1 request to Widevine)",
         ["Setup.TestLicenseTooltip"] = "Sends 1 challenge to the public license server. Avoid clicking repeatedly.",
+        ["Setup.TestLicenseTooltipUnsupported"] = "Unavailable in upstream compatibility mode — requires a pr/cli-support (PR #86) crdl.exe build with --check-license. Offline .wvd verification above still works.",
+        ["Setup.TestLicenseTooltipMissing"] = "crdl.exe not found — live license test requires a pr/cli-support (PR #86) crdl.exe build. Offline .wvd verification above still works.",
+        ["Setup.TestLicenseUnsupportedNote"] = "Live license test requires PR #86 crdl.exe (--check-license); offline check above still works.",
 
         ["Setup.OutputDirLabel"] = "Output folder",
         ["Setup.BrowseOutputTooltip"] = "Choose output folder",
@@ -98,6 +112,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Cookie.StatusEmpty"] = "No cookie entered",
         ["Cookie.StatusValidPremium"] = "✓ Valid · Premium · {0}",
         ["Cookie.StatusValidNoPremium"] = "✓ Valid · NO Premium · {0}",
+        ["Cookie.StatusCloudflare"] = "⚠ Blocked by Cloudflare (C#)",
         ["Cookie.InvalidFallback"] = "invalid",
         ["Device.StatusMissing"] = "No valid .wvd file selected",
         ["Device.StatusCheckingLicense"] = "Checking + license…",
@@ -136,6 +151,10 @@ public sealed class Loc : INotifyPropertyChanged
         ["Episodes.ColStatus"] = "STATUS",
         ["Episodes.OnDisk"] = "on disk",
         ["Episodes.SkippedNoSub"] = "skipped — no subscription",
+        ["Episodes.DirectUrlQueued"] = "ready — direct URL",
+        ["Episodes.DirectSeriesLabel"] = "Direct series URL ({0})",
+        ["Episodes.DirectWatchLabel"] = "Direct watch URL ({0})",
+        ["Episodes.DirectUrlSummary"] = "Direct URL · {0}/{1} selected",
 
         // Track tabs
         ["Tabs.Audio"] = "Audio",
@@ -155,6 +174,7 @@ public sealed class Loc : INotifyPropertyChanged
         // Queue summary
         ["Queue.Empty"] = "No episodes selected — check rows above or click All / Missing",
         ["Queue.CurrentSeason"] = "Current season",
+        ["Queue.DirectUrl"] = "Direct URL",
         ["Queue.SingleSeason"] = "Selected: {0} ({1}{2} eps)",
         ["Queue.MultiSeason"] = "Sequential queue: {0}  ·  Total {1} eps",
 
@@ -170,6 +190,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Cmd.RefreshEpisodes"] = "Reload episodes",
         ["Cmd.Download"] = "Download",
         ["Cmd.UseUrl"] = "Use URL",
+        ["Cmd.RefreshCapabilities"] = "Probe crdl.exe",
 
         // Status bar lines
         ["Status.Ready"] = "Ready",
@@ -190,12 +211,30 @@ public sealed class Loc : INotifyPropertyChanged
         ["Status.BatchDoneSingleFail"] = "Finished with {0} failed out of {1}",
         ["Status.BatchDoneSingleOk"] = "Finished {0}/{1} episodes",
         ["Status.WaitingNextSeason"] = "[{0} · {1}/{2}] Waiting {3}m{4:00}s before next season…",
+        ["Status.LicenseUnsupportedUpstream"] = "Live license test requires PR #86 crdl.exe (--check-license)",
+        ["Status.LicenseUnsupportedMissing"] = "Live license test skipped: crdl.exe not found",
+        ["Status.CloudflareBlocked"] = "Blocked by Cloudflare (C# HTTP) — use PR #86 crdl.exe or direct URL",
+        ["Status.DirectUrlReady"] = "Direct URL queued — click Download to run via crdl.exe",
 
         // Console log lines
         ["Log.CleanTemp"] = "Deleted {0} temp files.",
         ["Log.UnexpectedError"] = "[{0}] Unexpected error: {1}",
         ["Log.BusyOtherTask"] = "[{0}] Another task is running; please wait or click Cancel.",
         ["Log.CrdlNotFound"] = "[{0}] crdl.exe not found.",
+        ["Log.CrdlUnsupported"] = "[{0}] crdl.exe does not support required download flags (--file / --url).",
+        ["Log.BackendProbed"] = "[Backend] {0}",
+        ["Log.CompatDownloadMode"] = "[Download] Upstream compatibility mode ({0}): text-log parser + .mkv verification active.",
+        ["Log.LicenseUnsupportedUpstream"] = "[Verify wvd + license] Skipped: current crdl.exe does not support --check-license (upstream compatibility mode). Offline .wvd inspection remains available.",
+        ["Log.LicenseUnsupportedMissing"] = "[Verify wvd + license] Skipped: crdl.exe not found (live license check requires PR #86 crdl.exe).",
+        ["Log.SearchHits"] = "[Search] Found {0} series.",
+        ["Log.SeasonsLoaded"] = "[Load seasons] Loaded {0} seasons.",
+        ["Log.EpisodesLoaded"] = "[Load episodes] Loaded {0} episodes.",
+        ["Log.WatchResolved"] = "[Use URL] Resolved watch link to series: {0}",
+        ["Log.ResolveWatchFailed"] = "[Use URL] Could not resolve series information for watch URL.",
+        ["Log.CloudflareAuthBlocked"] = "[Verify cookie] Direct C# HTTP check was blocked by Cloudflare challenge; saved cookie preserved. Use pr/cli-support crdl.exe or paste a /series/ or /watch/ URL directly.",
+        ["Log.CloudflareMetadataBlocked"] = "[{0}] Direct C# HTTP request was blocked by Cloudflare challenge. Use pr/cli-support crdl.exe, or paste a /series/ or /watch/ URL directly to download with upstream crdl.exe.",
+        ["Log.CloudflareDirectUrlFallback"] = "[Use URL] Cloudflare blocked direct C# metadata lookup; queued URL directly for upstream crdl.exe download.",
+        ["Log.DirectUrlQueuedFallback"] = "[Use URL] Queued direct URL for crdl.exe download (episode list unavailable).",
         ["Log.Cancelled"] = "[{0}] cancelled.",
         ["Log.NeedCookieSearch"] = "A cookie is required to search.",
         ["Log.NeedCookieUrl"] = "A cookie is required before loading seasons from a URL.",
@@ -234,6 +273,16 @@ public sealed class Loc : INotifyPropertyChanged
         // Header & language switcher
         ["Lang.EnTooltip"] = "Chuyển giao diện sang tiếng Anh",
         ["Lang.ViTooltip"] = "Chuyển giao diện sang tiếng Việt",
+        ["Backend.ChipFull"] = "crdl.exe · PR #86",
+        ["Backend.ChipMaster"] = "crdl.exe · master",
+        ["Backend.ChipLegacy"] = "crdl.exe · 1.6.0",
+        ["Backend.ChipMissing"] = "crdl.exe · thiếu",
+        ["Backend.ChipUnsupported"] = "crdl.exe · lỗi",
+        ["Backend.TipFull"] = "crdl.exe (nhánh PR #86): hỗ trợ đầy đủ CLI (--json-progress, --wvd, --output-dir, --check-license). Bấm để kiểm tra lại.",
+        ["Backend.TipMaster"] = "crdl.exe bản gốc (master) ở chế độ tương thích: kiểm tra cookie, tìm kiếm, danh sách và .wvd chạy bằng C#; tải xuống cách ly .wvd và đọc log chữ. Không hỗ trợ --check-license. Bấm để kiểm tra lại.",
+        ["Backend.TipLegacy"] = "crdl.exe bản gốc (1.6.0) ở chế độ tương thích: kiểm tra cookie, tìm kiếm, danh sách và .wvd chạy bằng C#; tải xuống cách ly .wvd, di chuyển tệp .mkv và đọc log chữ. Không hỗ trợ --check-license. Bấm để kiểm tra lại.",
+        ["Backend.TipMissing"] = "Chưa tìm thấy crdl.exe — kiểm tra cookie, tìm kiếm, danh sách tập và .wvd ngoại tuyến vẫn chạy bình thường. Đặt crdl.exe cạnh CrdlGui.exe để tải xuống rồi bấm để quét lại.",
+        ["Backend.TipUnsupported"] = "Không thể xác minh crdl.exe ({0}). Kiểm tra cookie, tìm kiếm, danh sách và .wvd ngoại tuyến vẫn hoạt động. Bấm để kiểm tra lại.",
 
         // Setup expander
         ["Setup.Header"] = "KẾT NỐI & THIẾT BỊ",
@@ -247,12 +296,16 @@ public sealed class Loc : INotifyPropertyChanged
         ["Setup.CookieHintPremium"] = "Cookie dùng được cho nội dung Premium.",
         ["Setup.CookieHintNoPremium"] = "Cookie sống nhưng tài khoản không có quyền Premium — phát nội dung sẽ bị từ chối.",
         ["Setup.CookieHintInvalid"] = "Lấy lại cookie mới: F12 → Application → Cookies → etp_rt.",
+        ["Setup.CookieHintCloudflare"] = "Cloudflare đã chặn request HTTP C# trực tiếp (cookie đã lưu vẫn được giữ). Hãy dùng crdl.exe nhánh pr/cli-support, hoặc dán trực tiếp URL /series/ hoặc /watch/ ở dưới để tải thẳng.",
         ["Setup.PremiumWarning"] = "Cookie hợp lệ nhưng tài khoản KHÔNG có Premium. Tìm kiếm và danh sách tập vẫn chạy, nhưng tải xuống sẽ bị từ chối với lỗi \"does not have access to this content\".",
 
         ["Setup.WvdLabel"] = "Thiết bị Widevine (.wvd)",
         ["Setup.BrowseWvdTooltip"] = "Chọn tệp .wvd",
         ["Setup.TestLicenseBtn"] = "Kiểm tra license thật (1 request tới Widevine)",
         ["Setup.TestLicenseTooltip"] = "Gửi 1 challenge tới license server công khai. Không nên bấm nhiều lần.",
+        ["Setup.TestLicenseTooltipUnsupported"] = "Không khả dụng ở chế độ tương thích bản gốc — cần crdl.exe nhánh pr/cli-support (PR #86) hỗ trợ --check-license. Kiểm tra .wvd ngoại tuyến ở trên vẫn hoạt động.",
+        ["Setup.TestLicenseTooltipMissing"] = "Chưa tìm thấy crdl.exe — kiểm tra license thật cần crdl.exe nhánh pr/cli-support (PR #86). Kiểm tra .wvd ngoại tuyến ở trên vẫn hoạt động.",
+        ["Setup.TestLicenseUnsupportedNote"] = "Cần crdl.exe bản PR #86 (--check-license); kiểm tra ngoại tuyến ở trên vẫn hoạt động.",
 
         ["Setup.OutputDirLabel"] = "Thư mục lưu",
         ["Setup.BrowseOutputTooltip"] = "Chọn thư mục lưu",
@@ -267,6 +320,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Cookie.StatusEmpty"] = "Chưa nhập cookie",
         ["Cookie.StatusValidPremium"] = "✓ Hợp lệ · Premium · {0}",
         ["Cookie.StatusValidNoPremium"] = "✓ Hợp lệ · KHÔNG có Premium · {0}",
+        ["Cookie.StatusCloudflare"] = "⚠ Bị Cloudflare chặn (C#)",
         ["Cookie.InvalidFallback"] = "không hợp lệ",
         ["Device.StatusMissing"] = "Chưa chọn tệp .wvd hợp lệ",
         ["Device.StatusCheckingLicense"] = "Đang kiểm tra + license…",
@@ -305,6 +359,10 @@ public sealed class Loc : INotifyPropertyChanged
         ["Episodes.ColStatus"] = "TRẠNG THÁI",
         ["Episodes.OnDisk"] = "đã có trên đĩa",
         ["Episodes.SkippedNoSub"] = "bỏ qua — chưa có đăng ký",
+        ["Episodes.DirectUrlQueued"] = "sẵn sàng — URL trực tiếp",
+        ["Episodes.DirectSeriesLabel"] = "URL series trực tiếp ({0})",
+        ["Episodes.DirectWatchLabel"] = "URL tập phim trực tiếp ({0})",
+        ["Episodes.DirectUrlSummary"] = "URL trực tiếp · đã chọn {0}/{1}",
 
         // Track tabs
         ["Tabs.Audio"] = "Audio",
@@ -324,6 +382,7 @@ public sealed class Loc : INotifyPropertyChanged
         // Queue summary
         ["Queue.Empty"] = "Chưa chọn tập nào — tick tập ở bảng trên hoặc bấm Tất cả / Chưa tải",
         ["Queue.CurrentSeason"] = "Season hiện tại",
+        ["Queue.DirectUrl"] = "URL trực tiếp",
         ["Queue.SingleSeason"] = "Đã chọn: {0} ({1}{2} tập)",
         ["Queue.MultiSeason"] = "Hàng đợi tuần tự: {0}  ·  Tổng {1} tập",
 
@@ -339,6 +398,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Cmd.RefreshEpisodes"] = "Tải lại danh sách tập",
         ["Cmd.Download"] = "Tải xuống",
         ["Cmd.UseUrl"] = "Dùng URL",
+        ["Cmd.RefreshCapabilities"] = "Kiểm tra crdl.exe",
 
         // Status bar lines
         ["Status.Ready"] = "Sẵn sàng",
@@ -359,12 +419,30 @@ public sealed class Loc : INotifyPropertyChanged
         ["Status.BatchDoneSingleFail"] = "Hoàn tất với {0} tập lỗi trên {1}",
         ["Status.BatchDoneSingleOk"] = "Hoàn tất {0}/{1} tập",
         ["Status.WaitingNextSeason"] = "[{0} · {1}/{2}] Chờ {3}m{4:00}s trước khi tải tiếp…",
+        ["Status.LicenseUnsupportedUpstream"] = "Kiểm tra license thật cần crdl.exe bản PR #86 (--check-license)",
+        ["Status.LicenseUnsupportedMissing"] = "Đã bỏ qua kiểm tra license: thiếu crdl.exe",
+        ["Status.CloudflareBlocked"] = "Bị Cloudflare chặn (HTTP C#) — dùng crdl.exe PR #86 hoặc dán URL trực tiếp",
+        ["Status.DirectUrlReady"] = "Đã thêm URL trực tiếp — bấm Tải xuống để chạy bằng crdl.exe",
 
         // Console log lines
         ["Log.CleanTemp"] = "Đã xoá {0} tệp tạm.",
         ["Log.UnexpectedError"] = "[{0}] Lỗi không mong đợi: {1}",
         ["Log.BusyOtherTask"] = "[{0}] Đang có tác vụ khác chạy, vui lòng đợi hoặc bấm Huỷ.",
         ["Log.CrdlNotFound"] = "[{0}] Không tìm thấy crdl.exe.",
+        ["Log.CrdlUnsupported"] = "[{0}] crdl.exe không hỗ trợ các cờ tải xuống bắt buộc (--file / --url).",
+        ["Log.BackendProbed"] = "[Backend] {0}",
+        ["Log.CompatDownloadMode"] = "[Tải xuống] Chế độ tương thích bản gốc ({0}): dùng bộ phân tích log chữ và xác minh tệp .mkv.",
+        ["Log.LicenseUnsupportedUpstream"] = "[Kiểm tra wvd + license] Đã bỏ qua: crdl.exe hiện tại không hỗ trợ --check-license (chế độ tương thích bản gốc). Kiểm tra .wvd ngoại tuyến vẫn dùng bình thường.",
+        ["Log.LicenseUnsupportedMissing"] = "[Kiểm tra wvd + license] Đã bỏ qua: không tìm thấy crdl.exe (kiểm tra license thật cần crdl.exe bản PR #86).",
+        ["Log.SearchHits"] = "[Tìm kiếm] Tìm thấy {0} series.",
+        ["Log.SeasonsLoaded"] = "[Tải danh sách season] Đã tải {0} season.",
+        ["Log.EpisodesLoaded"] = "[Tải danh sách tập] Đã tải {0} tập.",
+        ["Log.WatchResolved"] = "[Dùng URL] Đã ánh xạ link tập phim sang series: {0}",
+        ["Log.ResolveWatchFailed"] = "[Dùng URL] Không tìm thấy thông tin series cho URL tập phim này.",
+        ["Log.CloudflareAuthBlocked"] = "[Kiểm tra cookie] Request HTTP C# bị Cloudflare challenge chặn; cookie đã lưu vẫn được giữ nguyên. Hãy dùng crdl.exe bản pr/cli-support hoặc dán trực tiếp URL /series/ hay /watch/.",
+        ["Log.CloudflareMetadataBlocked"] = "[{0}] Request HTTP C# bị Cloudflare challenge chặn. Hãy dùng crdl.exe bản pr/cli-support, hoặc dán trực tiếp URL /series/ hay /watch/ để tải bằng crdl.exe bản gốc.",
+        ["Log.CloudflareDirectUrlFallback"] = "[Dùng URL] Cloudflare chặn lấy thông tin bằng C#; đã thêm thẳng URL vào hàng đợi để tải bằng crdl.exe bản gốc.",
+        ["Log.DirectUrlQueuedFallback"] = "[Dùng URL] Đã thêm thẳng URL vào hàng đợi tải bằng crdl.exe (chưa lấy được danh sách tập).",
         ["Log.Cancelled"] = "[{0}] đã huỷ.",
         ["Log.NeedCookieSearch"] = "Cần cookie để tìm kiếm.",
         ["Log.NeedCookieUrl"] = "Cần cookie trước khi tải danh sách season từ URL.",

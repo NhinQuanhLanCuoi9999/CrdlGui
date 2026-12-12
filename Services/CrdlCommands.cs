@@ -56,23 +56,46 @@ public static class CrdlCommands
     };
 
     /// <summary>
-    /// Builds a download invocation. Episodes are always passed through --file,
-    /// which keeps a multi-episode run sequential with one token and one backoff
-    /// schedule, instead of firing several parallel runs.
+    /// Builds a download invocation with full PR #86 CLI flags. Episodes are always
+    /// passed through --file, which keeps a multi-episode run sequential with one
+    /// token and one backoff schedule, instead of firing several parallel runs.
     /// </summary>
-    public static List<string> Download(DownloadRequest request, string urlsFilePath)
+    public static List<string> Download(DownloadRequest request, string urlsFilePath) =>
+        Download(request, urlsFilePath, DownloadCommandOptions.Full);
+
+    /// <summary>
+    /// Builds a capability-aware download invocation. Flags unsupported by stock
+    /// upstream builds (--json-progress, --wvd, --output-dir) are omitted so Go's
+    /// flag.ExitOnError does not abort startup.
+    /// </summary>
+    public static List<string> Download(
+        DownloadRequest request,
+        string urlsFilePath,
+        DownloadCommandOptions options)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(options);
+
         var args = new List<string>
         {
             "--file", urlsFilePath,
             "--etp-rt", request.Cookie,
             "--video-quality", request.VideoQuality,
-            "--audio-quality", request.AudioQuality,
-            "--output-dir", request.OutputDirectory,
-            "--json-progress"
+            "--audio-quality", request.AudioQuality
         };
 
-        if (!string.IsNullOrWhiteSpace(request.WvdPath))
+        if (options.SupportsOutputDirFlag)
+        {
+            args.Add("--output-dir");
+            args.Add(request.OutputDirectory);
+        }
+
+        if (options.SupportsJsonProgress)
+        {
+            args.Add("--json-progress");
+        }
+
+        if (options.SupportsWvdFlag && !string.IsNullOrWhiteSpace(request.WvdPath))
         {
             args.Add("--wvd");
             args.Add(request.WvdPath);
@@ -105,6 +128,23 @@ public static class CrdlCommands
         return args;
     }
 
+    /// <summary>Formats CLI arguments for logs while redacting the etp_rt cookie value.</summary>
+    public static string FormatArgsForLog(IReadOnlyList<string> args)
+    {
+        var masked = new List<string>(args.Count);
+        for (var i = 0; i < args.Count; i++)
+        {
+            var arg = args[i];
+            masked.Add(arg.Contains(' ') ? $"\"{arg}\"" : arg);
+            if ((arg is "--etp-rt" or "-etp-rt") && i + 1 < args.Count)
+            {
+                masked.Add("***");
+                i++;
+            }
+        }
+        return string.Join(' ', masked);
+    }
+
     /// <summary>
     /// Go's flag.Duration accepts "90s", "3m", "1h30m". Rounding to whole seconds
     /// avoids emitting fractional values the parser would reject.
@@ -125,6 +165,36 @@ public static class CrdlCommands
         File.WriteAllLines(path, urls);
         return path;
     }
+}
+
+/// <summary>
+/// Capability flags controlling which optional CLI flags are emitted when
+/// building a download command. Defaults match the PR #86 fork; disable
+/// unsupported flags when targeting stock upstream crdl.exe builds.
+/// </summary>
+public sealed record DownloadCommandOptions
+{
+    public DownloadCommandOptions() { }
+
+    public DownloadCommandOptions(bool supportsJsonProgress, bool supportsWvdFlag, bool supportsOutputDirFlag)
+    {
+        SupportsJsonProgress = supportsJsonProgress;
+        SupportsWvdFlag = supportsWvdFlag;
+        SupportsOutputDirFlag = supportsOutputDirFlag;
+    }
+
+    public bool SupportsJsonProgress { get; init; } = true;
+    public bool SupportsWvdFlag { get; init; } = true;
+    public bool SupportsOutputDirFlag { get; init; } = true;
+
+    /// <summary>Full PR #86 fork CLI support (--json-progress, --wvd, --output-dir).</summary>
+    public static DownloadCommandOptions Full { get; } = new();
+
+    /// <summary>Stock CuteTenshii/crunchyroll-downloader master (has --output-dir; lacks --json-progress and --wvd).</summary>
+    public static DownloadCommandOptions UpstreamMaster { get; } = new(false, false, true);
+
+    /// <summary>Stock CuteTenshii/crunchyroll-downloader 1.6.0 (lacks --json-progress, --wvd, and --output-dir).</summary>
+    public static DownloadCommandOptions UpstreamLegacy { get; } = new(false, false, false);
 }
 
 /// <summary>Everything a download invocation needs.</summary>

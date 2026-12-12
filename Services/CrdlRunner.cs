@@ -29,6 +29,19 @@ public sealed record CrdlResult(int ExitCode, string StdErr)
     public bool Ok => ExitCode == 0;
 }
 
+/// <summary>Optional overrides for running crdl.exe inside an isolated staging workspace.</summary>
+public sealed record CrdlRunOptions
+{
+    /// <summary>Overrides the process working directory (otherwise the directory of crdl.exe).</summary>
+    public string? WorkingDirectoryOverride { get; init; }
+
+    /// <summary>
+    /// Directory (or Path.PathSeparator-delimited directories) prepended to PATH so
+    /// stock upstream findFFmpeg() still resolves ffmpeg when run from a staging dir.
+    /// </summary>
+    public string? PrependPath { get; init; }
+}
+
 /// <summary>
 /// Runs crdl.exe, decoding its stdout line by line. JSON lines become typed
 /// events; anything else is forwarded as plain log text with ANSI escapes
@@ -36,7 +49,7 @@ public sealed record CrdlResult(int ExitCode, string StdErr)
 /// </summary>
 public sealed class CrdlRunner
 {
-    private static readonly Regex Ansi = new(@"\x1b\[[0-9;]*[A-Za-z]", RegexOptions.Compiled);
+    private static readonly Regex Ansi = new(@"\x1b\[[0-9;?]*[A-Za-z]", RegexOptions.Compiled);
 
     private readonly object _processLock = new();
     private Process? _process;
@@ -60,23 +73,57 @@ public sealed class CrdlRunner
     /// <summary>Raised on the thread pool for every JSON event line.</summary>
     public event Action<CrdlEvent>? EventReceived;
 
-    /// <summary>Raised on the thread pool for every non-JSON output line.</summary>
+    /// <summary>Raised on the thread pool for every non-JSON output line (stdout and stderr).</summary>
     public event Action<string>? LogReceived;
+
+    /// <summary>Raised on the thread pool for every non-JSON stdout line.</summary>
+    public event Action<string>? StdOutLineReceived;
+
+    /// <summary>Raised on the thread pool for every stderr line.</summary>
+    public event Action<string>? StdErrLineReceived;
 
     /// <summary>Drops cursor-movement escape sequences so redirected output stays readable.</summary>
     public static string StripAnsi(string text) => Ansi.Replace(text, "");
 
+    public Task<CrdlResult> RunAsync(
+        string crdlExe,
+        IEnumerable<string> args,
+        CancellationToken cancellation) =>
+        RunAsync(crdlExe, args, options: null, cancellation);
+
+    public Task<CrdlResult> RunAsync(
+        string crdlExe,
+        IEnumerable<string> args,
+        string? workingDirectoryOverride,
+        string? prependPath,
+        CancellationToken cancellation) =>
+        RunAsync(
+            crdlExe,
+            args,
+            new CrdlRunOptions
+            {
+                WorkingDirectoryOverride = workingDirectoryOverride,
+                PrependPath = prependPath
+            },
+            cancellation);
+
     public async Task<CrdlResult> RunAsync(
         string crdlExe,
         IEnumerable<string> args,
+        CrdlRunOptions? options,
         CancellationToken cancellation)
     {
+        var resolvedExe = ResolveExecutablePath(crdlExe);
+        var workingDir = !string.IsNullOrWhiteSpace(options?.WorkingDirectoryOverride)
+            ? Path.GetFullPath(options.WorkingDirectoryOverride)
+            : CrdlLocator.WorkingDirectoryFor(resolvedExe);
+
         var startInfo = new ProcessStartInfo
         {
-            FileName = crdlExe,
+            FileName = resolvedExe,
             // crdl resolves its Widevine device from the process working
-            // directory, so it must run where the device lives.
-            WorkingDirectory = CrdlLocator.WorkingDirectoryFor(crdlExe),
+            // directory unless --wvd is supported and supplied.
+            WorkingDirectory = workingDir,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = true,
@@ -86,6 +133,7 @@ public sealed class CrdlRunner
             StandardErrorEncoding = Encoding.UTF8
         };
 
+        ApplyPrependPath(startInfo, options?.PrependPath);
         foreach (var arg in args) startInfo.ArgumentList.Add(arg);
 
         var stderrLock = new object();
@@ -121,8 +169,9 @@ public sealed class CrdlRunner
             }
             try
             {
-                var clean = StripAnsi(e.Data);
+                var clean = StripAnsi(e.Data).Trim('\r').TrimEnd();
                 lock (stderrLock) stderr.AppendLine(clean);
+                SafeNotifyStdErr(clean);
                 SafeNotifyLog(clean);
             }
             catch (Exception ex)
@@ -184,11 +233,12 @@ public sealed class CrdlRunner
 
     private void HandleLine(string rawLine)
     {
-        var line = StripAnsi(rawLine).TrimEnd();
+        var line = StripAnsi(rawLine).Trim('\r').TrimEnd();
         if (line.Length == 0) return;
 
         if (!line.StartsWith('{'))
         {
+            SafeNotifyStdOut(line);
             SafeNotifyLog(line);
             return;
         }
@@ -219,6 +269,7 @@ public sealed class CrdlRunner
         catch (JsonException)
         {
             // A truncated or non-JSON brace line is just log output.
+            SafeNotifyStdOut(line);
             SafeNotifyLog(line);
         }
     }
@@ -237,9 +288,18 @@ public sealed class CrdlRunner
         }
     }
 
-    private void SafeNotifyLog(string line)
+    private void SafeNotifyLog(string line) => SafeNotifyLine(LogReceived, line);
+
+    private void SafeNotifyStdOut(string line) => SafeNotifyLine(StdOutLineReceived, line);
+
+    private void SafeNotifyStdErr(string line)
     {
-        var handler = LogReceived;
+        if (line.Length == 0) return;
+        SafeNotifyLine(StdErrLineReceived, line);
+    }
+
+    private static void SafeNotifyLine(Action<string>? handler, string line)
+    {
         if (handler is null) return;
         try
         {
@@ -249,6 +309,54 @@ public sealed class CrdlRunner
         {
             // Never allow a callback exception to escape AsyncStreamReader and crash the process.
         }
+    }
+
+    private static string ResolveExecutablePath(string crdlExe)
+    {
+        if (string.IsNullOrWhiteSpace(crdlExe)) return crdlExe;
+        if (Path.IsPathRooted(crdlExe)) return crdlExe;
+
+        // Normalize relative paths before switching WorkingDirectory to a staging folder,
+        // while keeping bare command names (e.g. "dotnet") intact for PATH lookup.
+        if (crdlExe.IndexOfAny(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }) >= 0
+            || File.Exists(crdlExe))
+        {
+            return Path.GetFullPath(crdlExe);
+        }
+        return crdlExe;
+    }
+
+    private static void ApplyPrependPath(ProcessStartInfo startInfo, string? prependPath)
+    {
+        if (string.IsNullOrWhiteSpace(prependPath)) return;
+
+        var incoming = prependPath
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(p => p.Trim('"'))
+            .Where(p => p.Length > 0)
+            .ToList();
+        if (incoming.Count == 0) return;
+
+        var pathKey = startInfo.Environment.Keys
+            .FirstOrDefault(k => string.Equals(k, "PATH", StringComparison.OrdinalIgnoreCase))
+            ?? "PATH";
+        startInfo.Environment.TryGetValue(pathKey, out var existingPath);
+
+        var combined = new List<string>(incoming.Count + 8);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in incoming)
+        {
+            if (seen.Add(entry)) combined.Add(entry);
+        }
+        if (!string.IsNullOrWhiteSpace(existingPath))
+        {
+            foreach (var entry in existingPath.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (seen.Add(entry)) combined.Add(entry);
+            }
+        }
+
+        startInfo.Environment[pathKey] = string.Join(Path.PathSeparator, combined);
     }
 
     /// <summary>
