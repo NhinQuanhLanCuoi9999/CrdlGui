@@ -1,11 +1,13 @@
 # CrdlGui
 
-A Windows desktop GUI (WPF, .NET 10) for [`crdl`](https://github.com/CuteTenshii/crunchyroll-downloader), with built-in **English** and **Vietnamese (`EN | VI`)** language switching.
+A Windows desktop GUI (WPF, .NET 10) for the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) of [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader), with built-in **English** and **Vietnamese (`EN | VI`)** language switching.
 
 <details>
 <summary><strong>Tiếng Việt</strong></summary>
 
-**CrdlGui** là giao diện desktop Windows (WPF, .NET 10) dành cho công cụ dòng lệnh [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader), hỗ trợ chuyển đổi trực tiếp giữa **Tiếng Anh** và **Tiếng Việt** (`EN | VI`).
+**CrdlGui** là giao diện desktop Windows (WPF, .NET 10) dành cho nhánh [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) của bản fork [`crunchyroll-downloader`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) (gốc từ [`CuteTenshii/crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader)), hỗ trợ chuyển đổi trực tiếp giữa **Tiếng Anh** và **Tiếng Việt** (`EN | VI`).
+
+> **Lưu ý:** Cần dùng `crdl.exe` build từ nhánh [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) (đang chờ gộp ở [PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)); bản phát hành gốc hiện chưa có các cờ CLI này nên sẽ báo lỗi.
 
 - Lưu cookie `etp_rt` mã hoá cục bộ qua Windows DPAPI và kiểm tra trạng thái tài khoản / Premium.
 - Kiểm tra tệp Widevine `.wvd` ngoại tuyến và tuỳ chọn kiểm tra license theo yêu cầu.
@@ -41,10 +43,18 @@ A Windows desktop GUI (WPF, .NET 10) for [`crdl`](https://github.com/CuteTenshii
 ## Requirements
 
 - **OS:** Windows 10 / 11 (x64)
-- **Backend (`crdl.exe`):** A compatible build of [`crunchyroll-downloader`](https://github.com/CuteTenshii/crunchyroll-downloader) supporting `--json-progress`, `--check`, `--check-auth`, `--check-license`, `--search`, `--list`, `--file`, and `--wvd`
+- **Backend (`crdl.exe`):** Build from the [`pr/cli-support`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) branch of [`NhinQuanhLanCuoi9999/crunchyroll-downloader`](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support), which adds `--json-progress`, `--check`, `--check-auth`, `--check-license`, `--search`, `--list`, and `--wvd` (proposed upstream in [PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)). Stock upstream releases of `CuteTenshii/crunchyroll-downloader` do **not** work until PR #86 is merged.
 - **FFmpeg:** Required by `crdl.exe` for muxing
 - **Widevine device:** Your own `.wvd` file (or `client_id.bin` / `private_key.pem`)
 - **Crunchyroll account:** An active Crunchyroll Premium `etp_rt` cookie
+
+To build a compatible `crdl.exe` from the fork (requires [Go 1.25+](https://go.dev/dl/)):
+
+```powershell
+git clone -b pr/cli-support https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader.git
+cd crunchyroll-downloader
+go build -o crdl.exe .
+```
 
 Place `crdl.exe` next to `CrdlGui.exe` (or in a parent directory) so `CrdlGui` detects it automatically on startup.
 
@@ -80,7 +90,7 @@ All local state is stored under `%LocalAppData%\CrdlGui\`:
 
 ## Credits
 
-- **[CuteTenshii / crunchyroll-downloader](https://github.com/CuteTenshii/crunchyroll-downloader)** (MIT License) — Core CLI downloader (`crdl`) that powers all authentication, catalog lookup, DRM decryption, and downloading. `CrdlGui` is a desktop frontend wrapper around it.
+- **[CuteTenshii / crunchyroll-downloader](https://github.com/CuteTenshii/crunchyroll-downloader)** (MIT License) — Original core CLI downloader (`crdl`) that powers all authentication, catalog lookup, DRM decryption, and downloading. `CrdlGui` targets the [`pr/cli-support` fork](https://github.com/NhinQuanhLanCuoi9999/crunchyroll-downloader/tree/pr/cli-support) ([PR #86](https://github.com/CuteTenshii/crunchyroll-downloader/pull/86)) for structured CLI inspection, search, listing, and JSON progress.
 - **[FFmpeg](https://ffmpeg.org/)** — Media muxing backend used by `crdl`.
 - **[.NET & WPF](https://dotnet.microsoft.com/)** — Windows desktop UI framework.
 
